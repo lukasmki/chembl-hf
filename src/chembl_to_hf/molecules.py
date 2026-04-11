@@ -25,5 +25,8 @@ def build(db_path: str | Path, chunksize: int = 50_000) -> Dataset:
     """Return a Dataset of all ChEMBL compounds with canonical SMILES."""
     records: list[dict] = []
     for chunk in tqdm(iter_query(db_path, QUERY, chunksize=chunksize), desc="molecules"):
-        records.extend(chunk.to_dict(orient="records"))
+        records.extend(
+            {k: None if v != v else v for k, v in row.items()}
+            for row in chunk.to_dict(orient="records")
+        )
     return Dataset.from_list(records)

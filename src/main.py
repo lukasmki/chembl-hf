@@ -18,7 +18,7 @@ import argparse
 from pathlib import Path
 
 DATA_DIR = Path("data/chembl")
-DB_PATH = DATA_DIR / "chembl_36" / "chembl_36.db"
+DB_PATH = DATA_DIR / "chembl_36" / "chembl_36_sqlite" / "chembl_36.db"
 HF_DIR = Path("data/chembl_hf")
 
 
@@ -63,7 +63,9 @@ def cmd_push(args: argparse.Namespace) -> None:
     from datasets import load_from_disk
 
     if not HF_DIR.exists():
-        raise FileNotFoundError(f"{HF_DIR} not found. Run `python src/main.py build` first.")
+        raise FileNotFoundError(
+            f"{HF_DIR} not found. Run `python src/main.py build` first."
+        )
 
     ds = load_from_disk(str(HF_DIR))
     for config_name, dataset in ds.items():
@@ -83,13 +85,17 @@ def cmd_verify(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ChEMBL 36 → HuggingFace dataset pipeline")
+    parser = argparse.ArgumentParser(
+        description="ChEMBL 36 → HuggingFace dataset pipeline"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("download", help="Download and extract ChEMBL 36 SQLite")
 
     p_build = sub.add_parser("build", help="Build HuggingFace datasets from SQLite")
-    p_build.add_argument("--db", default=None, help=f"Path to chembl_36.db (default: {DB_PATH})")
+    p_build.add_argument(
+        "--db", default=None, help=f"Path to chembl_36.db (default: {DB_PATH})"
+    )
     p_build.add_argument(
         "--no-pairs",
         action="store_true",
@@ -97,12 +103,16 @@ def main() -> None:
     )
 
     p_push = sub.add_parser("push", help="Push datasets to HuggingFace Hub")
-    p_push.add_argument("--repo", required=True, help="HuggingFace repo id, e.g. org/chembl-36")
+    p_push.add_argument(
+        "--repo", required=True, help="HuggingFace repo id, e.g. org/chembl-36"
+    )
 
     sub.add_parser("verify", help="Load saved datasets and print summary")
 
     p_all = sub.add_parser("all", help="Run download + build in sequence")
-    p_all.add_argument("--no-pairs", action="store_true", help="Skip molecule_target_pairs")
+    p_all.add_argument(
+        "--no-pairs", action="store_true", help="Skip molecule_target_pairs"
+    )
 
     args = parser.parse_args()
 

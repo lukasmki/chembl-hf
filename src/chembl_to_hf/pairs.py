@@ -60,7 +60,9 @@ GROUP BY
 
 def build(db_path: str | Path, chunksize: int = 50_000) -> Dataset:
     """Return a Dataset of paired (SMILES, sequence, pchembl_value) rows."""
-    records: list[dict] = []
-    for chunk in tqdm(iter_query(db_path, QUERY, chunksize=chunksize), desc="pairs"):
-        records.extend(chunk.to_dict(orient="records"))
-    return Dataset.from_list(records)
+    def _generate():
+        for chunk in tqdm(iter_query(db_path, QUERY, chunksize=chunksize), desc="pairs"):
+            for row in chunk.to_dict(orient="records"):
+                yield {k: None if v != v else v for k, v in row.items()}
+
+    return Dataset.from_generator(_generate)
