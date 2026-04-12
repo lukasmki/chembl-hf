@@ -14,9 +14,30 @@ QUERY = """
 SELECT
     md.chembl_id,
     cs.canonical_smiles,
-    md.molecule_type
+    cs.standard_inchi,
+    cs.standard_inchi_key,
+    md.molecule_type,
+    md.max_phase,
+    md.first_approval,
+    md.oral,
+    md.prodrug,
+    md.natural_product,
+    md.black_box_warning,
+    md.withdrawn_flag,
+    md.therapeutic_flag,
+    cp.mw_freebase,
+    cp.alogp,
+    cp.hba,
+    cp.hbd,
+    cp.psa,
+    cp.rtb,
+    cp.aromatic_rings,
+    cp.heavy_atoms,
+    cp.qed_weighted,
+    cp.num_ro5_violations
 FROM molecule_dictionary md
 JOIN compound_structures cs ON md.molregno = cs.molregno
+LEFT JOIN compound_properties cp ON md.molregno = cp.molregno
 WHERE cs.canonical_smiles IS NOT NULL
 """
 

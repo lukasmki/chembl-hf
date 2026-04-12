@@ -61,6 +61,7 @@ def cmd_build(args: argparse.Namespace) -> None:
 
 def cmd_push(args: argparse.Namespace) -> None:
     from datasets import load_from_disk
+    from huggingface_hub import DatasetCard
 
     if not HF_DIR.exists():
         raise FileNotFoundError(
@@ -71,6 +72,12 @@ def cmd_push(args: argparse.Namespace) -> None:
     for config_name, dataset in ds.items():
         print(f"Pushing {config_name} → {args.repo}...")
         dataset.push_to_hub(args.repo, config_name=config_name)
+
+    card_path = Path("DATASET_CARD.md")
+    if card_path.exists():
+        print("Uploading dataset card...")
+        DatasetCard.load(card_path).push_to_hub(args.repo)
+
     print("Done.")
 
 

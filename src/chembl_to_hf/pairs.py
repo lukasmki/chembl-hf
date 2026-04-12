@@ -28,10 +28,9 @@ SELECT
     GROUP_CONCAT(cseq.sequence, '|') AS sequence,
     act.standard_type,
     act.standard_value,
-    act.standard_units,
-    act.standard_relation,
     act.pchembl_value,
-    asy.assay_type
+    asy.assay_type,
+    asy.confidence_score
 FROM activities act
 JOIN assays asy              ON act.assay_id      = asy.assay_id
 JOIN molecule_dictionary md  ON act.molregno       = md.molregno
@@ -51,17 +50,19 @@ GROUP BY
     td.organism,
     act.standard_type,
     act.standard_value,
-    act.standard_units,
-    act.standard_relation,
     act.pchembl_value,
-    asy.assay_type
+    asy.assay_type,
+    asy.confidence_score
 """
 
 
 def build(db_path: str | Path, chunksize: int = 50_000) -> Dataset:
     """Return a Dataset of paired (SMILES, sequence, pchembl_value) rows."""
+
     def _generate():
-        for chunk in tqdm(iter_query(db_path, QUERY, chunksize=chunksize), desc="pairs"):
+        for chunk in tqdm(
+            iter_query(db_path, QUERY, chunksize=chunksize), desc="pairs"
+        ):
             for row in chunk.to_dict(orient="records"):
                 yield {k: None if v != v else v for k, v in row.items()}
 
